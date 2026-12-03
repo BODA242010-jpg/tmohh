@@ -1,0 +1,25 @@
+/* Shared visual system, applied to all content routes; preserve interactive game layouts. */
+body.dark{--v31-ink:#e9f8ff;--v31-muted:#a8c6db;--v31-line:#35617c;--v31-aqua:#31dce2;--v31-surface:#112840;--v31-deep:#08192e}
+body.dark #app #content{color:var(--v31-ink);background:radial-gradient(ellipse at 80% 0,#13364b55,transparent 55%),var(--v31-deep)}
+body.dark #content :is(.heading,.tm-study-head){border-bottom:1px solid #35617c88;padding-bottom:15px;margin-bottom:18px}
+body.dark #content :is(.heading h1,.tm-study-head h1){color:#f0fbff;line-height:1.5}
+body.dark #content .card:not(.v27-panel):not(.v31-guide){background:linear-gradient(145deg,#142e48,#102139);border-color:#35617c88;border-radius:18px;box-shadow:0 9px 24px #020c2050}
+body.dark #content .card:not(.v27-panel) :is(h2,h3){color:#effaff}
+body.dark #content .card:not(.v27-panel) :is(p,small,.muted){color:#b7cedf}
+body.dark #content :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),textarea,select){background:#0b2036;color:#edf9ff;border-color:#3a617c;border-radius:12px}
+body.dark #content :is(.soft,.primary,.v25-btn){border-radius:11px;min-height:39px;transition:filter .2s,box-shadow .2s}
+body.dark #content .primary,body.dark #content .v25-btn:not(.v25-secondary){background:linear-gradient(120deg,#29dce0,#1597bf);color:#05233a;box-shadow:0 5px 16px #14c3d433}
+body.dark #content .soft{background:#17344d;color:#dff6ff;border:1px solid #47768e88}
+body.dark #content :is(.pg,.bar,.tm-study-bar){background:#24465e;border-radius:20px}
+body.dark #content :is(.pg>span,.bar>span,.tm-study-bar>i){background:linear-gradient(90deg,#13b7c7,#64f0db)}
+body.dark #content :is(.row,.tm-study-lessons button){border-color:#31546f88}
+body.dark #content :is(.empty,.bubble:not(.user),.tm-study-unit,.tm8-file,.tm7-out){background:#102840;color:#d9edf9;border-color:#31546f}
+body.dark #content .bubble.user{background:#145d73;color:#fff}
+body.dark #content :is(.v25-video,.v25-panel,.v26-curr,.tf-context-links,.tm-study-subject){border-color:#3d718c;background:linear-gradient(150deg,#173b55,#0c2139);color:#e5f6ff;border-radius:18px}
+.v31-links{margin:18px 0}.v31-links h2{font-size:18px}.v31-links .btnrow{flex-wrap:wrap}
+.v31-guide{direction:rtl;text-align:right;padding:16px;border:1px solid #3297aa;border-radius:20px;background:linear-gradient(135deg,#133c52,#10233c 70%);box-shadow:0 14px 30px #04142766;margin:12px 0;color:#eafaff;overflow:hidden}
+.v31-guide-stage{display:grid;grid-template-columns:minmax(0,1fr) 120px;align-items:center;gap:12px;direction:ltr}.v31-guide-stage>div{direction:rtl;grid-column:1;grid-row:1}.v31-student{width:100%;grid-column:2;grid-row:1;filter:drop-shadow(0 8px 12px #07182d88);animation:v31float 5s ease-in-out infinite}.v31-guide h2{font-size:clamp(16px,2vw,24px);margin:5px 0;color:#effaff}.v31-caption{font-size:13px;line-height:1.9;color:#cce7f2;margin:5px 0}.v31-eyebrow{font-size:11px;color:#6df4eb;font-weight:800}.v31-guide-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.v31-guide-controls button{font-size:12px;padding:8px 12px;min-height:38px}.v31-status{font-size:11px;color:#b6d2df;margin:8px 0 0}.v31-auth-guide{max-width:580px;width:100%;align-self:center}.speaking .v31-mouth{animation:v31talk .25s infinite alternate;transform-origin:120px 122px}.speaking .v31-student{animation:v31float 2s ease-in-out infinite}.v31-guide button:disabled{opacity:.55;cursor:wait}
+@keyframes v31float{50%{transform:translateY(-5px)}}@keyframes v31talk{to{transform:scaleY(2)}}
+@media(max-width:760px){#auth .art:has(.v31-auth-guide){display:flex!important;min-height:0!important;gap:12px}#auth .art .v31-auth-guide{width:100%;max-width:none}#auth .v31-guide{margin:5px 0;padding:12px}#auth .v31-guide-stage{grid-template-columns:minmax(0,1fr) 82px}#auth .v31-guide-controls button{flex:1 1 auto}body.dark #content :is(.heading,.tm-study-head){padding-bottom:10px}.v31-guide-stage{grid-template-columns:minmax(0,1fr) 85px}}
+@media(prefers-reduced-motion:reduce){.v31-student,.speaking .v31-mouth{animation:none!important}}
+@media print{.v31-guide,.v31-links{display:none!important}}
