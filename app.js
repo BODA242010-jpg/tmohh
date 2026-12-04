@@ -240,7 +240,7 @@ async function migrateImgs(){let ch=false;for(let m of d.mistakes)if(/^data:imag
 function chkBeat(){let t=d&&d.timer;if(t&&t.since&&t.beat&&Date.now()-t.beat>12e4){t.acc+=Math.max(0,t.beat-t.since);t.since=null;save();msg("توقف المؤقت تلقائيًا لأنك غبت عن الصفحة. لم يُحتسب وقت الغياب.");return true}return false}
 function chkTasks(){d.notified=d.notified||{};let n=Date.now();d.tasks.forEach(t=>{if(t.done||!t.time||d.notified[t.id])return;let df=new Date(t.date+"T"+t.time).getTime()-n;if(df<=9e5&&df>-36e5){d.notified[t.id]=1;save();let m="تذكير: "+t.title+(df>0?" بعد "+Math.max(1,Math.round(df/6e4))+" دقيقة":" الآن");msg(m);try{if(typeof Notification!=="undefined"&&Notification.permission==="granted")new Notification("طموح",{body:m})}catch{}}})}
 const AIT={ok:"● متصل",down:"● الخدمة غير متاحة الآن",checking:"جاري الفحص…",unknown:""};
-function pingAI(){fetch(CONFIG.AI_URL,{method:"GET"}).then(r=>r.json()).then(j=>{aiState=j&&j.ok?"ok":"down"}).catch(()=>{aiState="down"}).then(()=>{let e=$("#aist");if(e)e.textContent=AIT[aiState]})}
+function pingAI(){if(!CONFIG.AI_URL){aiState="down";return;}fetch(CONFIG.AI_URL,{method:"GET"}).then(r=>r.json()).then(j=>{aiState=j&&j.ok?"ok":"down"}).catch(()=>{aiState="down"}).then(()=>{let e=$("#aist");if(e)e.textContent=AIT[aiState]})}
 const okQ=q=>q&&typeof q.q==="string"&&q.q.trim()&&(q.type==="tf"?(q.answer===0||q.answer===1):q.type==="mcq"&&Array.isArray(q.choices)&&q.choices.length>=2&&q.choices.length<=6&&q.choices.every(c=>typeof c==="string")&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.choices.length);
 const normQ=q=>({id:"q"+Math.random().toString(36).slice(2,9),subject:String(q.subject||"").slice(0,40),lesson:String(q.lesson||"").slice(0,80),type:q.type,q:q.q.trim().slice(0,500),choices:q.type==="tf"?["صح","خطأ"]:q.choices.map(c=>c.slice(0,200)),answer:q.answer,explain:String(q.explain||"").slice(0,600),source:String(q.source||"غير موثق").slice(0,100)});
 const trackOpts=(g,y)=>isPrepGrade(g)?[]:y===SYS[1]?BT:g===SECONDARY_GRADES[1]?["علمي","أدبي"]:g===SECONDARY_GRADES[2]?["علمي علوم","علمي رياضة","أدبي"]:[];
@@ -283,7 +283,7 @@ d.cards.filter(c=>has(c.q)||has(c.a)).forEach(c=>rs.push(["كارت",c.q,"cards"
 d.backlog.filter(b=>has(b.title)||b.subs.some(x=>has(x.t))).forEach(b=>rs.push(["تراكم",b.title,"backlog"]));
 return head("نتائج البحث","«"+esc(sq)+"» — "+rs.length+" نتيجة")+`<div class="card">${rs.map(r=>`<p class="row"><span class="tag">${r[0]}</span>${esc(r[1])}<button class="soft" style="margin-right:auto" data-go="${r[2]}">فتح</button></p>`).join("")||empty("لا نتائج","جرّب كلمة أخرى.")}</div>`}
 ["dtask","bdel","mdel","ndel","rdel","cdel","qdel"].forEach(k=>{let f=acts[k];acts[k]=b=>{if(confirm("متأكد من الحذف؟ لا يمكن التراجع."))f(b)}});
-async function ask(text){let u=d.aiUse||{};if(u.d!==iso())u={d:iso(),n:0};if(u.n>=30)return msg("وصلت للحد اليومي (30 رسالة). كمّل بكرة.");
+async function ask(text){if(!CONFIG.AI_URL)return msg("المساعد غير مفعّل بعد");let u=d.aiUse||{};if(u.d!==iso())u={d:iso(),n:0};if(u.n>=30)return msg("وصلت للحد اليومي (30 رسالة). كمّل بكرة.");
 d.chat=d.chat||[];d.chat.push({r:"u",t:text});busy=true;S();let ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
 try{let r=await fetch(CONFIG.AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,body:JSON.stringify({messages:d.chat.slice(-8).map(m=>({role:m.r==="u"?"user":"model",text:m.t})),ctx:{grade:d.grade,system:d.system,track:d.track,subjects:d.subjects,hobby:d.hobby,learningStyle:d.learningStyle}})});
 let j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===429?"الخدمة مزدحمة، جرّب بعد دقيقة.":j.error||"تعذر الاتصال بالمساعد.");
@@ -313,7 +313,7 @@ $("#content").addEventListener("submit",e=>{e.preventDefault();let f=forms[e.tar
 if(R.active&&R.profiles[R.active]&&!String(R.active).startsWith("cloud-"))enter();else welcome(Object.keys(R.profiles).some(k=>!k.startsWith("cloud-"))?"pick":"dream");
 
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&d&&chkBeat()&&page==="focus")route()});
-if(typeof navigator!=="undefined"&&"serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").then(r=>r.addEventListener("updatefound",()=>{let n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)msg("يوجد تحديث جديد. حدّث الصفحة لتشغيله.")})})).catch(()=>{});
+if(typeof navigator!=="undefined"&&"serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.addEventListener("updatefound",()=>{let n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)msg("يوجد تحديث جديد. حدّث الصفحة لتشغيله.")})})).catch(()=>{});
 
 // Tmoh V13: keep academic system valid when changing grade in settings.
 document.getElementById('content').addEventListener('change',e=>{if(e.target?.id!=='sg')return;const sy=document.getElementById('sy');if(!sy)return;const valid=allowedSystems(e.target.value),current=sy.value;sy.innerHTML=valid.map(x=>`<option value="${x}" ${x===current?'selected':''}>${x}</option>`).join('');});
